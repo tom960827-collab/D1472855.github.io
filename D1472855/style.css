@@ -1,0 +1,278 @@
+/* ===================================
+   五子棋 Gomoku — style.css
+   =================================== */
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Tokens ── */
+:root {
+  --bg:           #1c1c2e;
+  --surface:      #16213e;
+  --board-face:   #c9a84c;
+  --board-line:   #7a5c2a;
+  --board-rim:    #8b6914;
+  --accent:       #e8b84b;
+  --accent-light: #f5d06e;
+  --text:         #eaeaea;
+  --muted:        #8a96a8;
+  --cell:         clamp(28px, calc((100vw - 48px) / 15), 42px);
+}
+
+/* ── Base ── */
+html, body {
+  min-height: 100%;
+  font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ── Layout ── */
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* ── Header ── */
+.header { text-align: center; }
+
+.header h1 {
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: var(--accent);
+  text-shadow: 0 2px 16px rgba(232,184,75,.3);
+}
+
+.subtitle {
+  margin-top: 6px;
+  font-size: .85rem;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+/* ── Rules ── */
+.rules {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid rgba(232,184,75,.18);
+  border-radius: 10px;
+  padding: 12px 20px;
+}
+
+.rules ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.rules strong { color: var(--accent); }
+
+/* ── Status Bar ── */
+.status-bar {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px;
+  padding: 13px 32px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  min-width: 240px;
+  text-align: center;
+  transition: background .25s;
+}
+
+.status-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Coloured stone dots in status */
+.stone-dot { font-size: 1.1rem; line-height: 1; }
+.black-dot  { color: #000; text-shadow: 0 0 4px rgba(255,255,255,.45); }
+.white-dot  { color: #f0f0f0; text-shadow: 0 0 4px rgba(0,0,0,.9); }
+
+/* ── Board Shell ── */
+.board-wrapper {
+  padding: 10px;
+  background: var(--board-rim);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.55);
+  max-width: 100%;
+  overflow: auto;
+}
+
+/* ── Board Grid ── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(15, var(--cell));
+  grid-template-rows:    repeat(15, var(--cell));
+  background: var(--board-face);
+  border-radius: 4px;
+  user-select: none;
+  position: relative;
+}
+
+/* ── Cell ── */
+.cell {
+  position: relative;
+  width:  var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Grid lines */
+.cell::before,
+.cell::after {
+  content: '';
+  position: absolute;
+  background: var(--board-line);
+  pointer-events: none;
+}
+/* horizontal */
+.cell::before { top: 50%; left: 0; width: 100%; height: 1px; transform: translateY(-50%); }
+/* vertical */
+.cell::after  { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+
+/* Clip lines at board edges */
+.cell.edge-top::after       { top: 50%; height: 50%; }
+.cell.edge-bottom::after    { height: 50%; }
+.cell.edge-left::before     { left: 50%; width: 50%; }
+.cell.edge-right::before    { width: 50%; }
+
+/* Star points */
+.star-dot {
+  position: absolute;
+  width: 7px; height: 7px;
+  background: var(--board-line);
+  border-radius: 50%;
+  z-index: 1;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ── Pieces ── */
+.piece {
+  width:  calc(var(--cell) * .78);
+  height: calc(var(--cell) * .78);
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.piece.black {
+  background: radial-gradient(circle at 36% 33%, #666, #111 62%, #000);
+  box-shadow: 2px 3px 7px rgba(0,0,0,.7), inset 0 1px 3px rgba(255,255,255,.18);
+}
+
+.piece.white {
+  background: radial-gradient(circle at 36% 33%, #fff, #ddd 58%, #aaa);
+  box-shadow: 2px 3px 7px rgba(0,0,0,.45), inset 0 1px 3px rgba(255,255,255,.8);
+}
+
+/* Drop animation */
+@keyframes drop-in {
+  0%   { transform: scale(.35); opacity: 0; }
+  70%  { transform: scale(1.1);  opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+.piece.drop { animation: drop-in .18s ease forwards; }
+
+/* Winning highlight */
+@keyframes pulse-win {
+  from { box-shadow: 0 0 0 3px #e8b84b, 0 0 10px 4px rgba(232,184,75,.5); }
+  to   { box-shadow: 0 0 0 4px #f5cd6a, 0 0 22px 8px rgba(245,205,106,.85); }
+}
+.piece.winner {
+  animation: drop-in 0s, pulse-win .8s ease infinite alternate !important;
+}
+
+/* ── Ghost (hover preview) ── */
+.ghost {
+  display: none;
+  width:  calc(var(--cell) * .78);
+  height: calc(var(--cell) * .78);
+  border-radius: 50%;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .32;
+}
+.ghost.g-black { background: radial-gradient(circle at 36% 33%, #555, #111); }
+.ghost.g-white { background: radial-gradient(circle at 36% 33%, #fff, #ccc); }
+
+.cell.empty:hover .ghost { display: block; }
+.cell.empty { cursor: pointer; }
+
+/* ── Controls ── */
+.controls { margin-top: 4px; }
+
+.btn-restart {
+  background: linear-gradient(135deg, #e8b84b, #c08a20);
+  color: #1c1c2e;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(232,184,75,.3);
+  transition: transform .12s, box-shadow .12s, filter .12s;
+}
+.btn-restart:hover  { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,184,75,.45); }
+.btn-restart:active { transform: translateY(0);  box-shadow: 0 2px 8px rgba(232,184,75,.2); }
+
+/* ── Modal ── */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(5px);
+  animation: fadeIn .2s ease;
+}
+.modal.hidden { display: none; }
+
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid rgba(232,184,75,.28);
+  border-radius: 16px;
+  padding: 42px 52px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.65);
+  animation: slideUp .22s ease;
+  max-width: 320px;
+  width: 90%;
+}
+
+.modal-icon  { font-size: 3rem; margin-bottom: 12px; line-height: 1; }
+.modal-title { font-size: 1.6rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+.modal-sub   { color: var(--muted); font-size: .9rem; margin-bottom: 26px; }
+
+/* ── Responsive ── */
+@media (max-width: 400px) {
+  :root { --cell: calc((100vw - 36px) / 15); }
+  .modal-box { padding: 28px 22px; }
+  .rules ul  { flex-direction: column; }
+}

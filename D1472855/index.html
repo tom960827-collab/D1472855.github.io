@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 Gomoku</title>
+  <meta name="description" content="兩人對戰五子棋遊戲，先連成五子者獲勝。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+
+    <header class="header">
+      <h1>五子棋</h1>
+      <p class="subtitle">Gomoku &nbsp;·&nbsp; 兩人輪流落子，先連成五子者獲勝</p>
+    </header>
+
+    <section class="rules">
+      <ul>
+        <li>⚫ 黑棋先行</li>
+        <li>雙方輪流在棋盤交叉點落子</li>
+        <li>橫、直、斜方向任一連成 <strong>5 子</strong> 即獲勝</li>
+      </ul>
+    </section>
+
+    <div class="status-bar">
+      <div id="status-text" class="status-text">
+        輪到 <span class="stone-dot black-dot">●</span> 黑棋落子
+      </div>
+    </div>
+
+    <div class="board-wrapper">
+      <div id="board" class="board" role="grid" aria-label="15×15 五子棋棋盤"></div>
+    </div>
+
+    <div class="controls">
+      <button id="restart-btn" class="btn-restart" onclick="restartGame()">
+        🔄 重新開始遊戲
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Win Modal -->
+  <div id="win-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modal-icon" class="modal-icon"></div>
+      <h2 id="modal-title" class="modal-title"></h2>
+      <p class="modal-sub">恭喜獲勝！</p>
+      <button class="btn-restart" onclick="restartGame()">🔄 再來一局</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
